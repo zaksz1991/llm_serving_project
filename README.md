@@ -1,17 +1,21 @@
 # LLM FastAPI Serving Project
 
-## Architecture
-This project follows a modular design:
-- `models.py`: Encapsulates the HuggingFace `pipeline` for TinyLlama-1.1B.
-- `main.py`: Provides a FastAPI REST endpoint to handle inference requests.
-- `client.py`: Provides an interactive Streamlit UI with persistent chat history.
+## Architecture Overview
+This project employs a modular, three-tier architecture to ensure separation of concerns:
+- **`models.py`**: Handles AI inference logic using the HuggingFace `pipeline` and `TinyLlama-1.1B`.
+- **`main.py`**: Acts as the backend API layer using `FastAPI` to process POST requests.
+- **`client.py`**: Provides a stateful, interactive interface using `Streamlit`.
 
-## Performance Audit
-- **CPU vs GPU Latency:** Running on CPU, inference took approximately 2-4 seconds per response. GPU acceleration would significantly reduce this, but for local deployments, CPU is the primary bottleneck.
-- **Optimization:** To improve speed, I recommend **4-bit quantization** via `bitsandbytes`, which reduces the memory footprint and increases generation speed on standard consumer CPUs.
+## Action & Performance Reflection
 
-## Business Use Case
-This chatbot could be deployed as a **customer support assistant** for small businesses, providing instant, persona-aligned answers to common FAQ inquiries, significantly reducing response wait times.
+### Latency Analysis (CPU vs. GPU)
+- **CPU Execution**: Running this model on a standard CPU results in noticeable latency, typically taking 2-4 seconds per response. This is due to the sequential nature of autoregressive token generation.
+- **GPU Acceleration**: Deploying this on a GPU (e.g., NVIDIA T4) would reduce inference latency by a factor of 5-10x, enabling near-instantaneous responses suitable for high-traffic environments.
 
-## Security Considerations
-- **Prompt Injection:** As this system accepts user input directly, it is vulnerable to prompt injection. Future iterations should include input sanitization and length limits to mitigate risks.
+### Potential Business Use Case
+This chatbot is ideally suited for **Automated Customer Support** in the e-commerce sector. By customizing the `system_prompt`, the model can act as a Tier-1 support agent, answering common FAQs regarding shipping, returns, and product availability 24/7, thereby reducing operational overhead.
+
+### Security & Robustness
+- **Prompt Injection**: The current implementation is vulnerable to prompt injection, where a user might attempt to override the system persona. Future iterations should implement a sanitization layer.
+- **Rate Limiting**: The current endpoint lacks rate limiting, making it susceptible to Denial of Service (DoS) attacks. Implementing middleware (e.g., `slowapi`) would mitigate this risk.
+- **Error Handling**: `client.py` should be updated with `try-except` blocks around API calls to gracefully inform the user if the backend server is unreachable.
